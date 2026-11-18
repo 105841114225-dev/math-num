@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MATCH-NUM | Media Pembelajaran Matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- Firebase (Firestore) untuk sinkronisasi skor siswa secara real-time -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav id="mainNav">
+  <span class="brand">MATCH-NUM</span>
+  <button data-sec="beranda" class="active">Beranda</button>
+  <button data-sec="petunjuk">Petunjuk</button>
+  <button data-sec="materi">Modul Materi</button>
+  <button data-sec="gim">Arena Gim</button>
+  <button data-sec="tes">Tes Diagnostik</button>
+  <button data-sec="dashboard">Dashboard Guru</button>
+  <span style="margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap">
+    <span id="activeStudentName" class="student-active">Siswa: belum login</span>
+    <button id="studentLoginButton" type="button">Login Siswa</button>
+    <button id="studentRegisterButton" type="button">Daftar Siswa</button>
+    <button id="studentLogoutButton" type="button" hidden>Keluar</button>
+    <span id="syncStatus" style="font-size:.72rem;color:#cfd2ea" title="Status sinkronisasi Firebase">●</span>
+  </span>
+</nav>
+
+<!-- BERANDA -->
+<section id="beranda" class="active">
+  <div class="hero">
+    <div class="wrap">
+      <div style="flex:1;min-width:280px">
+        <p class="tag">LEMM 2026 — Media Pembelajaran Digital</p>
+        <h1>MATCH-NUM: belajar kesetaraan pecahan, desimal &amp; persen lewat gim match-three</h1>
+        <p class="desc">Dikembangkan untuk meluruskan miskonsepsi Whole Number Bias dengan gim adaptif yang menyesuaikan level tantangan pada tiap siswa secara real-time.</p>
+        <div class="btnrow">
+          <button class="btn btn-primary" data-goto="gim">Mulai sebagai Siswa</button>
+          <button class="btn btn-outline" data-goto="dashboard">Masuk sebagai Guru</button>
+        </div>
+      </div>
+      <div class="tiles-decor">
+        <div class="mini-tile" style="background:hsl(0 72% 54%)">1/2</div>
+        <div class="mini-tile" style="background:hsl(51 72% 44%)">0.5</div>
+        <div class="mini-tile" style="background:hsl(120 60% 62%)">50%</div>
+        <div class="mini-tile" style="background:hsl(171 60% 54%)">1/4</div>
+        <div class="mini-tile" style="background:hsl(240 84% 44%)">0.75</div>
+        <div class="mini-tile" style="background:hsl(309 72% 54%)">20%</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:40px">
+    <div class="grid2">
+      <div class="card">
+        <div class="badge">Capaian Pembelajaran</div>
+        <p style="line-height:1.6;margin:0">Siswa mampu menjelaskan dan menggunakan kesetaraan antara pecahan, desimal, dan persentase dalam menyelesaikan masalah kontekstual, serta mengenali dan mengoreksi miskonsepsi Whole Number Bias.</p>
+      </div>
+      <div class="card">
+        <div class="badge">Tujuan Pembelajaran</div>
+        <p style="line-height:1.6;margin:0">1) Mengidentifikasi bentuk pecahan/desimal/persen yang setara. 2) Mengonversi antar-bentuk bilangan. 3) Menjustifikasi kebenaran suatu kesetaraan nilai tanpa terjebak bias angka bulat.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="badge">Tim Pengembang</div>
+      <p style="margin:0">Nur Naila Syam (Ketua) &nbsp;·&nbsp; Nur Faidah (Anggota 1) &nbsp;·&nbsp; Adelia Nuzul Qurnia Parenta (Anggota 2)</p>
+      <p style="margin:6px 0 0;color:#6b6f8a;font-size:.9rem">Universitas Muhammadiyah Makassar — Aplikasi Web Interaktif Multiplatform</p>
+    </div>
+  </div>
+</section>
+
+<!-- PETUNJUK -->
+<section id="petunjuk">
+  <div class="wrap">
+    <h2 class="section-title">Petunjuk &amp; Panduan</h2>
+    <p class="section-sub">Cara bermain gim match-three dan membaca bantuan scaffolding, serta panduan singkat bagi guru.</p>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-bottom:16px">Untuk Siswa</h3>
+        <div class="stepline"><div class="stepdot">1</div><div><b>Pilih level</b><br><span style="color:#6b6f8a">Dasar, Menengah, atau Mahir di Arena Gim.</span></div></div>
+        <div class="stepline"><div class="stepdot">2</div><div><b>Ketuk dua ubin bersebelahan</b><br><span style="color:#6b6f8a">untuk menukar posisinya.</span></div></div>
+        <div class="stepline"><div class="stepdot">3</div><div><b>Bentuk 3 ubin segaris</b><br><span style="color:#6b6f8a">yang <i>nilainya setara</i> — bentuknya boleh beda (pecahan, desimal, persen), asal nilainya sama.</span></div></div>
+        <div class="stepline"><div class="stepdot">4</div><div><b>Perhatikan Pop-up Scaffolding</b><br><span style="color:#6b6f8a">jika muncul, artinya sistem mendeteksi pola miskonsepsi berulang — baca petunjuk visualnya sebelum lanjut.</span></div></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px">Untuk Guru</h3>
+        <div class="stepline"><div class="stepdot">1</div><div><b>Buka Dashboard Diagnostik</b><br><span style="color:#6b6f8a">untuk melihat rekap kelas secara real-time.</span></div></div>
+        <div class="stepline"><div class="stepdot">2</div><div><b>Baca grafik kecepatan respons</b><br><span style="color:#6b6f8a">untuk melihat siswa yang perlu perhatian ekstra.</span></div></div>
+        <div class="stepline"><div class="stepdot">3</div><div><b>Cek peta miskonsepsi</b><br><span style="color:#6b6f8a">untuk mengetahui pola kesalahan yang paling sering muncul di kelas.</span></div></div>
+        <div class="stepline"><div class="stepdot">4</div><div><b>Bandingkan pretest–posttest</b><br><span style="color:#6b6f8a">di Tes Diagnostik untuk mengukur peningkatan pemahaman.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATERI -->
+<section id="materi">
+  <div class="wrap">
+    <h2 class="section-title">Modul Materi Ringkas</h2>
+    <p class="section-sub">Konsep kesetaraan pecahan, desimal, dan persentase — plus pengecekan miskonsepsi Whole Number Bias.</p>
+    <div class="grid3" style="margin-bottom:28px">
+      <div class="card"><div class="badge" style="background:var(--g1);color:#1B1F3B">Pecahan</div>
+        <p style="margin:0;line-height:1.6">Menyatakan bagian dari keseluruhan, ditulis a/b. Contoh: 1/2 berarti 1 dari 2 bagian sama besar.</p></div>
+      <div class="card"><div class="badge" style="background:var(--g2);color:#fff">Desimal</div>
+        <p style="margin:0;line-height:1.6">Pecahan berbasis 10, ditulis dengan koma/titik. Contoh: 1/2 = 0.5.</p></div>
+      <div class="card"><div class="badge" style="background:var(--g3);color:#fff">Persentase</div>
+        <p style="margin:0;line-height:1.6">Pecahan per seratus, ditulis dengan %. Contoh: 1/2 = 50%.</p></div>
+    </div>
+    <div class="card" style="margin-bottom:28px">
+      <h3 style="margin-top:0">Matriks Kesetaraan Bilangan</h3>
+      <table class="eqtable">
+        <tr><th>Kelompok</th><th>Pecahan</th><th>Desimal</th><th>Persentase</th></tr>
+        <tr><td>A — Setengah</td><td>1/2</td><td>0.5</td><td>50%</td></tr>
+        <tr><td>B — Seperempat</td><td>1/4</td><td>0.25</td><td>25%</td></tr>
+        <tr><td>C — Tiga Perempat</td><td>3/4</td><td>0.75</td><td>75%</td></tr>
+        <tr><td>D — Seperlima</td><td>1/5</td><td>0.2</td><td>20%</td></tr>
+        <tr><td>E — Dua Perlima</td><td>2/5</td><td>0.4</td><td>40%</td></tr>
+        <tr><td>F — Empat Perlima</td><td>4/5</td><td>0.8</td><td>80%</td></tr>
+        <tr><td>G — Sepersepuluh</td><td>1/10</td><td>0.1</td><td>10%</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="badge" style="background:var(--coral);color:#fff">Cek Miskonsepsi</div>
+      <h3 style="margin:8px 0 4px">Awas Whole Number Bias!</h3>
+      <p style="margin:0 0 6px;color:#6b6f8a;line-height:1.55">Banyak siswa mengira 0,25 lebih besar dari 0,5 karena angka "25" lebih besar dari "5". Masukkan dua nilai (pecahan/desimal/persen) di bawah untuk mengecek mana yang lebih besar.</p>
+      <div class="check-box">
+        <input id="mk1" placeholder="mis. 0.25 atau 1/4 atau 25%">
+        <span style="align-self:center;color:#6b6f8a">vs</span>
+        <input id="mk2" placeholder="mis. 0.5 atau 1/2 atau 50%">
+        <button class="btn btn-primary" style="background:var(--teal);color:#fff" onclick="checkMiskon()">Cek</button>
+      </div>
+      <div id="miskonResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GIM -->
+<section id="gim">
+  <div class="wrap">
+    <h2 class="section-title">Arena Gim MATCH-NUM</h2>
+    <p class="section-sub">Cocokkan 3 ubin segaris yang <b>nilainya setara</b> — bentuknya boleh beda-beda.</p>
+    <div class="game-wrap">
+      <div class="game-top">
+        <div class="level-btns" id="levelBtns">
+          <button data-lvl="Dasar" class="active">Dasar</button>
+          <button data-lvl="Menengah">Menengah</button>
+          <button data-lvl="Mahir">Mahir</button>
+        </div>
+        <div style="display:flex;gap:18px">
+          <div class="stat">Skor<br><b id="scoreVal">0</b></div>
+          <div class="stat">Akurasi<br><b id="accVal">—</b></div>
+          <div class="stat">Level Adaptif<br><b id="adaptVal">Dasar</b></div>
+        </div>
+      </div>
+      <div id="board"></div>
+      <p style="text-align:center;color:#9ea3c4;font-size:.82rem;margin-top:14px">Sistem menyesuaikan level otomatis berdasarkan akurasi &amp; kecepatanmu (ZPD adaptif).</p>
+    </div>
+  </div>
+</section>
+
+<div class="scaffold-overlay" id="scaffoldOverlay">
+  <div class="scaffold-card">
+    <h3>Sebentar, cek lagi yuk 👀</h3>
+    <p id="scaffoldText" style="line-height:1.6"></p>
+    <div class="scaffold-visual" id="scaffoldVisual"></div>
+    <button class="btn btn-primary" onclick="closeScaffold()">Mengerti, lanjutkan</button>
+  </div>
+</div>
+
+<!-- TES -->
+<section id="tes">
+  <div class="wrap">
+    <h2 class="section-title">Tes Diagnostik Evaluasi</h2>
+    <p class="section-sub">5 soal Two-Tier Diagnostic Test (jawaban + tingkat keyakinan) — pilih mode sebelum mulai.</p>
+    <div class="btnrow" style="margin-bottom:22px">
+      <button class="btn btn-primary" id="btnPre" onclick="startQuiz('pretest')">Mulai Pretest</button>
+      <button class="btn btn-outline" style="background:var(--navy);color:#fff" id="btnPost" onclick="startQuiz('posttest')">Mulai Posttest</button>
+    </div>
+    <div id="quizArea"></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="wrap">
+    <h2 class="section-title">Dashboard Diagnostik Guru</h2>
+    <p class="section-sub">Rekap kecepatan respons, ketuntasan, dan pemetaan miskonsepsi — tersinkron <b>real-time dari Firebase</b>, bisa dibuka dari perangkat mana pun. <span id="dashSyncNote" style="color:var(--teal);font-weight:600"></span></p>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap">
+      <label for="studentSel" style="font-size:.85rem;color:#6b6f8a">Tampilkan data:</label>
+      <select id="studentSel" onchange="renderDashboard()">
+        <option value="__all__">Semua siswa</option>
+      </select>
+    </div>
+    <div id="dashEmpty" class="empty" style="display:none">Belum ada data. Minta siswa memainkan Arena Gim atau mengerjakan Tes Diagnostik terlebih dahulu.</div>
+    <div id="dashContent">
+      <div class="kpi-row">
+        <div class="kpi"><div class="num" id="kpiSessions">0</div><div class="lab">Sesi Gim</div></div>
+        <div class="kpi"><div class="num" id="kpiGameScore">0</div><div class="lab">Skor Rata-rata Gim</div></div>
+        <div class="kpi"><div class="num" id="kpiCompletion">0%</div><div class="lab">Ketuntasan Rata-rata</div></div>
+        <div class="kpi"><div class="num" id="kpiSpeed">0s</div><div class="lab">Waktu Jawab Rata-rata</div></div>
+        <div class="kpi"><div class="num" id="kpiMiskon">0</div><div class="lab">Insiden Miskonsepsi</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-top:0">Riwayat Skor Gim</h3>
+        <div style="overflow-x:auto">
+          <table class="eqtable">
+            <thead><tr><th>Nama Siswa</th><th>Level</th><th>Skor</th><th>Akurasi</th></tr></thead>
+            <tbody id="gameStatsRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">Kecepatan Respons per Soal</h3><canvas id="chartSpeed" height="220"></canvas></div>
+        <div class="card"><h3 style="margin-top:0">Pemetaan Miskonsepsi</h3><canvas id="chartMiskon" height="220"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h3 style="margin-top:0">Perbandingan Pretest vs Posttest</h3>
+        <canvas id="chartPrePost" height="120"></canvas>
+      </div>
+      <div style="text-align:right;margin-top:14px">
+        <button class="btn btn-outline" style="background:#fff;color:var(--coral);border-color:var(--coral)" onclick="resetData()">Reset Data Kelas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>MATCH-NUM &copy; 2026 — LEMM 2026 · Universitas Muhammadiyah Makassar. Skor tersinkron melalui Firebase Firestore.</footer>
+
+<div id="studentLoginOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="studentLoginTitle">
+  <form id="studentLoginForm" class="auth-card">
+    <h3 id="studentLoginTitle">Login Siswa</h3>
+    <p id="studentLoginDescription">Masuk dengan akun Email/Password Firebase.</p>
+    <div id="studentNameField" hidden>
+      <label for="studentDisplayName">Nama Lengkap</label>
+      <input id="studentDisplayName" name="studentDisplayName" type="text" autocomplete="name" maxlength="100">
+    </div>
+    <label for="studentEmail">Email</label>
+    <input id="studentEmail" name="studentEmail" type="email" autocomplete="username" required>
+    <label for="studentCredential">Kata Sandi</label>
+    <input id="studentCredential" name="studentCredential" type="password" autocomplete="current-password" required>
+    <div id="studentConfirmPasswordField" hidden>
+      <label for="studentConfirmPassword">Konfirmasi Kata Sandi</label>
+      <input id="studentConfirmPassword" name="studentConfirmPassword" type="password" autocomplete="new-password">
+    </div>
+    <div id="studentLoginError" class="auth-error" role="alert"></div>
+    <div class="auth-actions">
+      <button class="btn" type="button" id="cancelStudentLogin">Batal</button>
+      <button class="btn btn-primary" type="submit" id="studentSubmitButton">Masuk</button>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:10px" type="button" id="toggleStudentAuthMode">Belum punya akun? Daftar</button>
+  </form>
+</div>
+
+<div id="teacherPinOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="teacherPinTitle">
+  <form id="teacherPinForm" class="auth-card">
+    <h3 id="teacherPinTitle">Akses Dashboard Guru</h3>
+    <p>Masukkan PIN guru untuk membuka data kelas.</p>
+    <label for="teacherPinInput">PIN</label>
+    <input id="teacherPinInput" name="teacherPin" type="password" autocomplete="off" required>
+    <div id="teacherPinError" class="auth-error" role="alert"></div>
+    <div class="auth-actions">
+      <button class="btn" type="button" id="cancelTeacherPin">Batal</button>
+      <button class="btn btn-primary" type="submit">Buka Dashboard</button>
+    </div>
+  </form>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
